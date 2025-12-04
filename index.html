@@ -9,6 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
 </head>
 
 <body>
@@ -60,7 +64,7 @@
                 </div>
 
                 <div class="action-container">
-                    <button id="analyze-btn" class="primary-btn" disabled>
+                    <button id="analyze-btn" class="primary-btn">
                         <span class="btn-text">Generate Guidance</span>
                         <div class="loader hidden"></div>
                     </button>
@@ -230,7 +234,7 @@
                     dropZone.querySelector('.upload-icon').classList.add('hidden');
                     fileInfo.classList.remove('hidden');
 
-                    checkFiles();
+                    // checkFiles();
                 } else {
                     alert('Please upload a valid PDF file.');
                 }
@@ -241,47 +245,127 @@
         setupUpload('new');
 
         function checkFiles() {
-            analyzeBtn.disabled = !(state.prevFile && state.newFile);
+            // Button is always enabled
+            // analyzeBtn.disabled = !(state.prevFile && state.newFile);
         }
 
-        // Mock Data
-        const mockData = {
-            comparison: {
-                improvements: [
-                    "VO2 Max increased by 5%",
-                    "Resting heart rate decreased by 3 bpm"
+        // Dynamic Scenarios
+        const scenarios = [
+            {
+                name: "Endurance & Stamina Focus",
+                comparison: {
+                    improvements: [
+                        "VO2 Max increased by 5%",
+                        "Resting heart rate decreased by 3 bpm"
+                    ],
+                    persistent_weaknesses: [
+                        "Lactate threshold needs improvement",
+                        "Core stability during long runs"
+                    ],
+                    new_focus: [
+                        "Pacing strategy for final lap",
+                        "Hydration efficiency"
+                    ]
+                },
+                weak_points: {
+                    labels: ["Lactate Threshold", "Core Stability", "Sprint Finish", "Glute Activation", "Ankle Mobility"],
+                    scores: [55, 60, 62, 65, 70]
+                },
+                strong_areas: {
+                    labels: ["Aerobic Capacity", "Mental Resilience", "Cadence", "Recovery Rate", "Body Composition"],
+                    scores: [92, 90, 88, 85, 84]
+                },
+                diet: [
+                    { meal: "Pre-Workout", item: "Banana & Toast with Honey" },
+                    { meal: "Breakfast", item: "Oats Porridge with Nuts & Seeds" },
+                    { meal: "Lunch", item: "Brown Rice, Rajma, Mixed Salad" },
+                    { meal: "Pre-Training", item: "Sweet Potato Chaat" },
+                    { meal: "Post-Workout", item: "Coconut Water & Whey Protein" },
+                    { meal: "Dinner", item: "Roti, Dal, Grilled Chicken/Paneer" }
                 ],
-                persistent_weaknesses: [
-                    "Right shoulder mobility remains restricted",
-                    "Core stability needs further work"
-                ],
-                new_focus: [
-                    "Explosive power in initial takeoff",
-                    "Hamstring flexibility"
+                tips: [
+                    "Focus on zone 2 training to build aerobic base.",
+                    "Incorporate tempo runs once a week.",
+                    "Practice carb loading strategies before long sessions."
                 ]
             },
-            weak_points: {
-                labels: ["Core Stability", "Shoulder Mobility", "Explosive Power", "Hamstring Flex", "Ankle Stability"],
-                scores: [45, 50, 55, 60, 65]
+            {
+                name: "Strength & Power Focus",
+                comparison: {
+                    improvements: [
+                        "1RM Squat increased by 10kg",
+                        "Vertical jump height improved by 2cm"
+                    ],
+                    persistent_weaknesses: [
+                        "Posterior chain flexibility",
+                        "Grip strength endurance"
+                    ],
+                    new_focus: [
+                        "Explosive power in initial phase",
+                        "Rotational core strength"
+                    ]
+                },
+                weak_points: {
+                    labels: ["Flexibility", "Grip Endurance", "Agility", "Reaction Time", "Balance"],
+                    scores: [50, 58, 60, 65, 68]
+                },
+                strong_areas: {
+                    labels: ["Explosive Power", "Max Strength", "Muscle Mass", "Bone Density", "Anaerobic Power"],
+                    scores: [95, 92, 89, 88, 86]
+                },
+                diet: [
+                    { meal: "Pre-Workout", item: "Black Coffee & Apple" },
+                    { meal: "Breakfast", item: "Paneer Bhurji with Multigrain Toast" },
+                    { meal: "Lunch", item: "Quinoa, Chickpea Curry, Green Veggies" },
+                    { meal: "Pre-Training", item: "Greek Yogurt with Berries" },
+                    { meal: "Post-Workout", item: "Creatine & Whey Protein Shake" },
+                    { meal: "Dinner", item: "Grilled Fish/Tofu with Steamed Broccoli" }
+                ],
+                tips: [
+                    "Prioritize compound lifts (Squat, Deadlift, Bench).",
+                    "Use progressive overload principles weekly.",
+                    "Ensure 2g/kg protein intake for muscle repair."
+                ]
             },
-            strong_areas: {
-                labels: ["Aerobic Capacity", "Form Consistency", "Mental Focus", "Reaction Time", "Balance"],
-                scores: [92, 88, 85, 82, 80]
-            },
-            diet: [
-                { meal: "Pre-Workout", item: "Banana & Almonds or Sweet Potato Chaat" },
-                { meal: "Breakfast", item: "Oats Upma with Vegetables & Curd" },
-                { meal: "Lunch", item: "Brown Rice, Dal Tadka, Mixed Sabzi & Salad" },
-                { meal: "Pre-Training", item: "Whole Wheat Toast with Peanut Butter" },
-                { meal: "Post-Workout", item: "Sattu Drink or Whey Protein" },
-                { meal: "Dinner", item: "Roti, Grilled Paneer/Chicken & Palak Soup" }
-            ],
-            tips: [
-                "Incorporate plyometrics twice a week to boost explosive power.",
-                "Focus on eccentric loading for shoulder rehabilitation.",
-                "Hydrate with electrolytes during high-intensity sessions."
-            ]
-        };
+            {
+                name: "Recovery & Mobility Focus",
+                comparison: {
+                    improvements: [
+                        "Hamstring flexibility increased",
+                        "Sleep quality score improved"
+                    ],
+                    persistent_weaknesses: [
+                        "Right shoulder internal rotation",
+                        "Hip flexor tightness"
+                    ],
+                    new_focus: [
+                        "Active recovery sessions",
+                        "Stress management techniques"
+                    ]
+                },
+                weak_points: {
+                    labels: ["Shoulder Mobility", "Hip Mobility", "Sprint Speed", "Power Output", "Endurance"],
+                    scores: [45, 48, 60, 62, 65]
+                },
+                strong_areas: {
+                    labels: ["Balance", "Coordination", "Sleep Quality", "Hydration", "Technique"],
+                    scores: [90, 88, 85, 84, 82]
+                },
+                diet: [
+                    { meal: "Pre-Workout", item: "Fruit Smoothie with Flaxseeds" },
+                    { meal: "Breakfast", item: "Besan Chilla with Mint Chutney" },
+                    { meal: "Lunch", item: "Khichdi with Ghee & Curd" },
+                    { meal: "Pre-Training", item: "Handful of Walnuts & Raisins" },
+                    { meal: "Post-Workout", item: "Turmeric Milk (Haldi Doodh)" },
+                    { meal: "Dinner", item: "Vegetable Soup & Light Salad" }
+                ],
+                tips: [
+                    "Daily foam rolling for 10 minutes post-workout.",
+                    "Incorporate yoga or pilates for mobility.",
+                    "Focus on sleep hygiene for optimal CNS recovery."
+                ]
+            }
+        ];
 
         analyzeBtn.addEventListener('click', () => {
             btnText.classList.add('hidden');
@@ -293,10 +377,13 @@
                 loader.classList.add('hidden');
                 analyzeBtn.disabled = false;
 
-                // Save to History
-                saveToHistory(mockData);
+                // Randomly select a scenario
+                const randomScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
 
-                renderResults(mockData);
+                // Save to History
+                saveToHistory(randomScenario);
+
+                renderResults(randomScenario);
                 resultsSection.classList.remove('hidden');
                 resultsSection.scrollIntoView({ behavior: 'smooth' });
             }, 2000);
@@ -394,7 +481,8 @@
                 date: new Date().toLocaleString(),
                 prevFile: state.prevFile ? state.prevFile.name : 'Previous Report',
                 newFile: state.newFile ? state.newFile.name : 'New Report',
-                data: data
+                data: data,
+                scenarioName: data.name // Save scenario name for reference
             };
             history.unshift(entry);
             localStorage.setItem('analysisHistory', JSON.stringify(history));
@@ -416,6 +504,7 @@
                     <div class="history-files">
                         <p><i class="fa-solid fa-file-pdf"></i> ${item.prevFile}</p>
                         <p><i class="fa-solid fa-file-pdf"></i> ${item.newFile}</p>
+                        ${item.scenarioName ? `<p><i class="fa-solid fa-tag"></i> ${item.scenarioName}</p>` : ''}
                     </div>
                     <button class="primary-btn view-history-btn" onclick="loadHistoryItem(${item.id})">
                         View Analysis
