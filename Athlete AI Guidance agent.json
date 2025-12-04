@@ -1,0 +1,233 @@
+{
+  "name": "Athlete AI Guidance agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "athlete/video/upload",
+        "options": {}
+      },
+      "id": "57d60b0e-ee71-4aa4-9557-0951b92d5d53",
+      "name": "Video Uploaded Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        192,
+        256
+      ],
+      "webhookId": "a3b9c772-26b1-41f2-b3dc-ce03f9e44cc2"
+    },
+    {
+      "parameters": {
+        "functionCode": "return [{ athleteId: $json.athleteId, videoPath: $json.videoPath }];"
+      },
+      "id": "72ac8ceb-3217-4a93-a7b7-7cc25b441e3f",
+      "name": "Extract Athlete Info",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        448,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://your-ai-model-endpoint/analyze-video",
+        "jsonParameters": true,
+        "options": {}
+      },
+      "id": "6dfa3f67-87e6-44c9-b10e-b41427931a0f",
+      "name": "AI Current Video Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        704,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://your-database-endpoint/analysis-history",
+        "options": {}
+      },
+      "id": "abddcfb6-2f8b-4f20-b585-c0e0c0ee21f2",
+      "name": "Fetch Previous Analysis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        704,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "multiplex"
+      },
+      "id": "bbb7ef37-df75-4d8d-b369-361f40379172",
+      "name": "Merge Current + Previous Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        944,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const current = items[0].json.current || {};\nconst previous = items[0].json.previous || {};\n\nconst currentScore = current.overall_score || 0;\nconst previousScore = previous.overall_score || 0;\nconst scoreDiff = currentScore - previousScore;\n\nlet message = `Analysis for ${current.exercise || 'Exercise'}:\\n`;\nmessage += `Date: ${new Date().toLocaleDateString()}\\n`;\nmessage += `Current Score: ${currentScore}/100 (Previous: ${previousScore}/100)\\n`;\n\nif (scoreDiff > 0) {\n  message += `Great progress! You improved by ${scoreDiff} points.\\n`;\n} else if (scoreDiff < 0) {\n  message += `Score decreased by ${Math.abs(scoreDiff)} points. Focus on the corrections below.\\n`;\n} else {\n  message += `Consistent performance. Aim for higher precision next time.\\n`;\n}\n\n// Posture Guidance\nmessage += `\\nFeedback & Corrections:\\n`;\nconst issues = current.issues || [];\nif (issues.length > 0) {\n  issues.forEach(issue => {\n    message += `- Detected: ${issue.problem}\\n  Correction: ${issue.fix}\\n`;\n  });\n} else if (current.alignment_score < 100) {\n    message += `- General alignment needs improvement. Watch the reference video for proper form.\\n`;\n} else {\n    message += `- Perfect form! No corrections needed.\\n`;\n}\n\n// Advanced Guidance (Mocked for Demo)\nconst weak_points = [\n  \"Core stability during landing phase\",\n  \"Right shoulder mobility restricted\",\n  \"Explosive power in initial takeoff\"\n];\nconst strong_areas = [\n  \"Excellent aerobic capacity\",\n  \"Consistent form in repetition\",\n  \"High mental focus score\"\n];\nconst diet = [\n  { meal: \"Pre-Workout\", item: \"Oatmeal with banana & almond butter\" },\n  { meal: \"Post-Workout\", item: \"Whey protein isolate + Dextrose\" },\n  { meal: \"Dinner\", item: \"Grilled salmon with quinoa & steamed broccoli\" }\n];\nconst tips = [\n  \"Incorporate plyometrics twice a week to boost explosive power.\",\n  \"Focus on eccentric loading for shoulder rehabilitation.\",\n  \"Hydrate with electrolytes during high-intensity sessions.\"\n];\n\n// HTML Generation\nconst html = `\n<html>\n<head>\n<style>\n  body { font-family: sans-serif; color: #333; padding: 20px; }\n  .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 20px; }\n  .score-card { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px; display: flex; justify-content: space-around; }\n  .metric { text-align: center; }\n  .metric-value { font-size: 24px; font-weight: bold; color: #007bff; }\n  .metric-label { font-size: 14px; color: #666; }\n  .images { display: flex; justify-content: space-between; margin-bottom: 30px; }\n  .image-box { width: 48%; text-align: center; }\n  .image-box img { width: 100%; border-radius: 8px; border: 1px solid #ddd; }\n  .guidance { background: #e3f2fd; padding: 20px; border-radius: 8px; border-left: 5px solid #2196f3; }\n  .guidance h3 { margin-top: 0; color: #1565c0; }\n</style>\n</head>\n<body>\n  <div class=\"header\">\n    <h1>Pratidwandhi Analysis Report</h1>\n    <p>${current.exercise || 'Exercise'} Analysis | ${new Date().toLocaleDateString()}</p>\n  </div>\n\n  <div class=\"score-card\">\n    <div class=\"metric\">\n      <div class=\"metric-value\">${currentScore}</div>\n      <div class=\"metric-label\">Current Score</div>\n    </div>\n    <div class=\"metric\">\n      <div class=\"metric-value\">${previousScore}</div>\n      <div class=\"metric-label\">Previous Score</div>\n    </div>\n    <div class=\"metric\">\n      <div class=\"metric-value\">${scoreDiff > 0 ? '+' + scoreDiff : scoreDiff}</div>\n      <div class=\"metric-label\">Improvement</div>\n    </div>\n  </div>\n\n  <div class=\"images\">\n    <div class=\"image-box\">\n      <h3>Previous Attempt</h3>\n      ${previous.image_url ? `<img src=\"${previous.image_url}\" />` : '<div style=\"height:200px; background:#eee; display:flex; align-items:center; justify-content:center;\">No Image</div>'}\n    </div>\n    <div class=\"image-box\">\n      <h3>Current Attempt</h3>\n      ${current.image_url ? `<img src=\"${current.image_url}\" />` : '<div style=\"height:200px; background:#eee; display:flex; align-items:center; justify-content:center;\">No Image</div>'}\n    </div>\n  </div>\n\n  <div class=\"guidance\">\n    <h3>AI Guidance & Feedback</h3>\n    <p>${message.replace(/\\n/g, '<br>')}</p>\n  </div>\n</body>\n</html>\n`;\n\nreturn [{ \n  json: { \n    ...current, \n    html: html,\n    comparison_message: message, \n    previous_score: previousScore,\n    improvement: scoreDiff,\n    weak_points,\n    strong_areas,\n    diet,\n    tips\n  } \n}];"
+      },
+      "id": "81a285f5-bcad-434f-9fd3-f6f052e5eb8e",
+      "name": "AI Comparison & Guidance",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "html": "={{$json.html}}",
+        "options": {}
+      },
+      "id": "99999999-aaaa-bbbb-cccc-dddddddddddd",
+      "name": "Generate PDF Report",
+      "type": "n8n-nodes-base.htmlToPdf",
+      "typeVersion": 1,
+      "position": [
+        1350,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://your-database-endpoint/save-analysis",
+        "jsonParameters": true,
+        "options": {}
+      },
+      "id": "658e2a5e-e2e0-4537-a5d9-5cea6c216011",
+      "name": "Store New Analysis To DB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://your-app-endpoint/send-guidance",
+        "jsonParameters": true,
+        "options": {}
+      },
+      "id": "27a90068-e512-4fda-8f01-c79690201629",
+      "name": "Send Guidance to Athlete",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        512
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Video Uploaded Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Athlete Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Athlete Info": {
+      "main": [
+        [
+          {
+            "node": "AI Current Video Analysis",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Previous Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Current Video Analysis": {
+      "main": [
+        [
+          {
+            "node": "Merge Current + Previous Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Previous Analysis": {
+      "main": [
+        [
+          {
+            "node": "Merge Current + Previous Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Current + Previous Results": {
+      "main": [
+        [
+          {
+            "node": "AI Comparison & Guidance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Comparison & Guidance": {
+      "main": [
+        [
+          {
+            "node": "Generate PDF Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate PDF Report": {
+      "main": [
+        [
+          {
+            "node": "Store New Analysis To DB",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Guidance to Athlete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7be9f315-bc26-4ec1-b14c-6c38a4621a4d",
+  "meta": {
+    "instanceId": "0c4e168fc288afbb717d0e97335c03b2b2ccb34b16ffab35dfe7847b6551884f"
+  },
+  "id": "vHUNZ50ouuYQvtZE",
+  "tags": []
+}

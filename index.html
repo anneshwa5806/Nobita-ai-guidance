@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pratidwandhi | Elite Athlete Guidance</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="background-glow"></div>
+
+    <header>
+        <div class="logo">PRATIDWANDHI <span class="ai-badge">AI</span></div>
+        <nav>
+            <a href="#" id="nav-analysis" class="active">Analysis</a>
+            <a href="#" id="nav-history">History</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="analysis-view">
+            <section class="hero">
+                <h1>Unlock Your <span class="gradient-text">Maximum Potential</span></h1>
+                <p>Upload your performance analysis PDF to get AI-driven insights, diet plans, and personalized training
+                    guidance.</p>
+            </section>
+
+            <section class="upload-section">
+                <div class="upload-grid">
+                    <!-- Previous Test Upload -->
+                    <div class="upload-container" id="drop-zone-prev">
+                        <i class="fa-solid fa-clock-rotate-left upload-icon"></i>
+                        <h3>Previous Test Report</h3>
+                        <p>Drag & Drop PDF</p>
+                        <input type="file" id="file-input-prev" accept=".pdf" hidden />
+                        <div id="file-info-prev" class="hidden file-status">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span class="filename"></span>
+                            <button class="remove-file" data-target="prev"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- New Test Upload -->
+                    <div class="upload-container" id="drop-zone-new">
+                        <i class="fa-solid fa-file-medical upload-icon"></i>
+                        <h3>New Test Report</h3>
+                        <p>Drag & Drop PDF</p>
+                        <input type="file" id="file-input-new" accept=".pdf" hidden />
+                        <div id="file-info-new" class="hidden file-status">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span class="filename"></span>
+                            <button class="remove-file" data-target="new"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-container">
+                    <button id="analyze-btn" class="primary-btn" disabled>
+                        <span class="btn-text">Generate Guidance</span>
+                        <div class="loader hidden"></div>
+                    </button>
+                </div>
+            </section>
+
+            <section id="results-section" class="results-grid hidden">
+                <!-- Comparison Analysis Card -->
+                <div class="card comparison-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <h2>Comparison Analysis</h2>
+                    </div>
+                    <div class="comparison-grid" id="comparison-content">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="card focus-areas">
+                    <div class="card-header">
+                        <i class="fa-solid fa-bullseye"></i>
+                        <h2>Focus Areas & Weak Points</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="weak-points-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card strengths">
+                    <div class="card-header">
+                        <i class="fa-solid fa-bolt"></i>
+                        <h2>Strong Areas</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="strengths-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card tips">
+                    <div class="card-header">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <h2>Pro Tips & Tricks</h2>
+                    </div>
+                    <ul id="tips-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+
+                <div class="card diet">
+                    <div class="card-header">
+                        <i class="fa-solid fa-utensils"></i>
+                        <h2>Recommended Diet</h2>
+                    </div>
+                    <div id="diet-chart">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div id="history-view" class="hidden">
+            <section class="hero">
+                <h1>Your <span class="gradient-text">Analysis History</span></h1>
+                <p>Review your past performance insights and track your progress over time.</p>
+            </section>
+            <div class="history-controls">
+                <button id="clear-history-btn" class="secondary-btn">
+                    <i class="fa-solid fa-trash"></i> Clear History
+                </button>
+            </div>
+            <div id="history-list" class="history-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const resultsSection = document.getElementById('results-section');
+        const loader = document.querySelector('.loader');
+        const btnText = document.querySelector('.btn-text');
+        const navAnalysis = document.getElementById('nav-analysis');
+        const navHistory = document.getElementById('nav-history');
+        const analysisView = document.getElementById('analysis-view');
+        const historyView = document.getElementById('history-view');
+        const historyList = document.getElementById('history-list');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+        const state = {
+            prevFile: null,
+            newFile: null
+        };
+
+        // Navigation Logic
+        navAnalysis.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchView('analysis');
+        });
+
+        navHistory.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchView('history');
+        });
+
+        function switchView(view) {
+            if (view === 'analysis') {
+                analysisView.classList.remove('hidden');
+                historyView.classList.add('hidden');
+                navAnalysis.classList.add('active');
+                navHistory.classList.remove('active');
+            } else {
+                analysisView.classList.add('hidden');
+                historyView.classList.remove('hidden');
+                navAnalysis.classList.remove('active');
+                navHistory.classList.add('active');
+                renderHistory();
+            }
+        }
+
+        function setupUpload(type) {
+            const dropZone = document.getElementById(`drop-zone-${type}`);
+            const fileInput = document.getElementById(`file-input-${type}`);
+            const fileInfo = document.getElementById(`file-info-${type}`);
+            const filenameSpan = fileInfo.querySelector('.filename');
+            const removeBtn = fileInfo.querySelector('.remove-file');
+
+            dropZone.addEventListener('click', (e) => {
+                if (e.target !== removeBtn && !e.target.closest('.remove-file')) {
+                    fileInput.click();
+                }
+            });
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                handleFile(e.dataTransfer.files[0], type);
+            });
+
+            fileInput.addEventListener('change', (e) => handleFile(e.target.files[0], type));
+
+            removeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state[`${type}File`] = null;
+                fileInput.value = '';
+                fileInfo.classList.add('hidden');
+                dropZone.querySelector('p').classList.remove('hidden');
+                dropZone.querySelector('h3').classList.remove('hidden');
+                dropZone.querySelector('.upload-icon').classList.remove('hidden');
+                checkFiles();
+            });
+
+            function handleFile(file, type) {
+                if (file && file.type === 'application/pdf') {
+                    state[`${type}File`] = file;
+                    filenameSpan.textContent = file.name;
+
+                    // Update UI
+                    dropZone.querySelector('p').classList.add('hidden');
+                    dropZone.querySelector('h3').classList.add('hidden');
+                    dropZone.querySelector('.upload-icon').classList.add('hidden');
+                    fileInfo.classList.remove('hidden');
+
+                    checkFiles();
+                } else {
+                    alert('Please upload a valid PDF file.');
+                }
+            }
+        }
+
+        setupUpload('prev');
+        setupUpload('new');
+
+        function checkFiles() {
+            analyzeBtn.disabled = !(state.prevFile && state.newFile);
+        }
+
+        // Mock Data
+        const mockData = {
+            comparison: {
+                improvements: [
+                    "VO2 Max increased by 5%",
+                    "Resting heart rate decreased by 3 bpm"
+                ],
+                persistent_weaknesses: [
+                    "Right shoulder mobility remains restricted",
+                    "Core stability needs further work"
+                ],
+                new_focus: [
+                    "Explosive power in initial takeoff",
+                    "Hamstring flexibility"
+                ]
+            },
+            weak_points: {
+                labels: ["Core Stability", "Shoulder Mobility", "Explosive Power", "Hamstring Flex", "Ankle Stability"],
+                scores: [45, 50, 55, 60, 65]
+            },
+            strong_areas: {
+                labels: ["Aerobic Capacity", "Form Consistency", "Mental Focus", "Reaction Time", "Balance"],
+                scores: [92, 88, 85, 82, 80]
+            },
+            diet: [
+                { meal: "Pre-Workout", item: "Banana & Almonds or Sweet Potato Chaat" },
+                { meal: "Breakfast", item: "Oats Upma with Vegetables & Curd" },
+                { meal: "Lunch", item: "Brown Rice, Dal Tadka, Mixed Sabzi & Salad" },
+                { meal: "Pre-Training", item: "Whole Wheat Toast with Peanut Butter" },
+                { meal: "Post-Workout", item: "Sattu Drink or Whey Protein" },
+                { meal: "Dinner", item: "Roti, Grilled Paneer/Chicken & Palak Soup" }
+            ],
+            tips: [
+                "Incorporate plyometrics twice a week to boost explosive power.",
+                "Focus on eccentric loading for shoulder rehabilitation.",
+                "Hydrate with electrolytes during high-intensity sessions."
+            ]
+        };
+
+        analyzeBtn.addEventListener('click', () => {
+            btnText.classList.add('hidden');
+            loader.classList.remove('hidden');
+            analyzeBtn.disabled = true;
+
+            setTimeout(() => {
+                btnText.classList.remove('hidden');
+                loader.classList.add('hidden');
+                analyzeBtn.disabled = false;
+
+                // Save to History
+                saveToHistory(mockData);
+
+                renderResults(mockData);
+                resultsSection.classList.remove('hidden');
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        });
+
+        let weakChart = null;
+        let strongChart = null;
+
+        function renderResults(data) {
+            // Comparison
+            const comparisonHTML = `
+                <div class="comparison-item">
+                    <h4><i class="fa-solid fa-arrow-trend-up"></i> Improvements</h4>
+                    ${data.comparison.improvements.map(i => `<p>• ${i}</p>`).join('')}
+                </div>
+                <div class="comparison-item">
+                    <h4><i class="fa-solid fa-triangle-exclamation"></i> Persistent Issues</h4>
+                    ${data.comparison.persistent_weaknesses.map(i => `<p>• ${i}</p>`).join('')}
+                </div>
+                <div class="comparison-item">
+                    <h4><i class="fa-solid fa-crosshairs"></i> New Focus</h4>
+                    ${data.comparison.new_focus.map(i => `<p>• ${i}</p>`).join('')}
+                </div>
+            `;
+            document.getElementById('comparison-content').innerHTML = comparisonHTML;
+
+            // Render Charts
+            renderChart('weak-points-chart', data.weak_points, 'rgba(255, 99, 132, 0.7)', 'rgba(255, 99, 132, 1)');
+            renderChart('strengths-chart', data.strong_areas, 'rgba(0, 255, 136, 0.7)', 'rgba(0, 255, 136, 1)');
+
+            document.getElementById('diet-chart').innerHTML = data.diet.map(d => `
+                <div class="diet-item">
+                    <span class="meal-name">${d.meal}</span>
+                    <span class="meal-desc">${d.item}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('tips-list').innerHTML = data.tips.map(i => `<li>${i}</li>`).join('');
+        }
+
+        function renderChart(canvasId, data, bgColor, borderColor) {
+            const ctx = document.getElementById(canvasId).getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (canvasId === 'weak-points-chart' && weakChart) weakChart.destroy();
+            if (canvasId === 'strengths-chart' && strongChart) strongChart.destroy();
+
+            const config = {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Performance Score',
+                        data: data.scores,
+                        backgroundColor: bgColor,
+                        borderColor: borderColor,
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', // Horizontal bar chart
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#a0a0a0' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#ffffff' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            };
+
+            if (canvasId === 'weak-points-chart') {
+                weakChart = new Chart(ctx, config);
+            } else {
+                strongChart = new Chart(ctx, config);
+            }
+        }
+
+        // History Functions
+        function saveToHistory(data) {
+            const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
+            const entry = {
+                id: Date.now(),
+                date: new Date().toLocaleString(),
+                prevFile: state.prevFile ? state.prevFile.name : 'Previous Report',
+                newFile: state.newFile ? state.newFile.name : 'New Report',
+                data: data
+            };
+            history.unshift(entry);
+            localStorage.setItem('analysisHistory', JSON.stringify(history));
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<p style="grid-column: 1/-1; color: var(--text-muted);">No history available yet.</p>';
+                return;
+            }
+
+            historyList.innerHTML = history.map(item => `
+                <div class="card history-card">
+                    <div class="history-header">
+                        <span class="history-date"><i class="fa-regular fa-calendar"></i> ${item.date}</span>
+                    </div>
+                    <div class="history-files">
+                        <p><i class="fa-solid fa-file-pdf"></i> ${item.prevFile}</p>
+                        <p><i class="fa-solid fa-file-pdf"></i> ${item.newFile}</p>
+                    </div>
+                    <button class="primary-btn view-history-btn" onclick="loadHistoryItem(${item.id})">
+                        View Analysis
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.loadHistoryItem = function (id) {
+            const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
+            const item = history.find(entry => entry.id === id);
+
+            if (item) {
+                switchView('analysis');
+                renderResults(item.data);
+                resultsSection.classList.remove('hidden');
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        clearHistoryBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all history?')) {
+                localStorage.removeItem('analysisHistory');
+                renderHistory();
+            }
+        });
+    </script>
+</body>
+
+</html>
