@@ -57,6 +57,7 @@ header {
 .ai-badge {
     background: linear-gradient(45deg, var(--primary), var(--secondary));
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     font-size: 0.8em;
     vertical-align: super;
@@ -90,6 +91,7 @@ main {
 .gradient-text {
     background: linear-gradient(90deg, var(--primary), var(--secondary));
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
@@ -383,29 +385,7 @@ li::before {
     gap: 20px;
 }
 
-#tips-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    padding: 0;
-}
 
-#tips-list li {
-    background: rgba(255, 255, 255, 0.03);
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid var(--glass-border);
-    margin-bottom: 0;
-    display: flex;
-    align-items: center;
-    transition: all 0.3s ease;
-}
-
-#tips-list li:hover {
-    border-color: var(--primary);
-    transform: translateY(-3px);
-    background: rgba(0, 242, 255, 0.05);
-}
 
 .primary-btn:disabled {
     opacity: 0.5;
@@ -579,33 +559,7 @@ li::before {
     gap: 20px;
 }
 
-#tips-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    padding: 0;
-}
 
-#tips-list li {
-    background: rgba(255, 255, 255, 0.03);
-    padding: 20px;
-    border-radius: 12px;
-    border: 1px solid var(--glass-border);
-    margin-bottom: 0;
-    display: flex;
-    align-items: center;
-    transition: all 0.3s ease;
-}
-
-#tips-list li:hover {
-    border-color: var(--primary);
-    transform: translateY(-3px);
-    background: rgba(0, 242, 255, 0.05);
-}
-
-#tips-list li::before {
-    display: none;
-}
 
 /* History Styles */
 .history-controls {
@@ -725,6 +679,7 @@ li::before {
     transform: none;
     box-shadow: none;
 }
+
 /* Diet Selector Styles */
 .diet-selector {
     background: rgba(255, 255, 255, 0.05);
@@ -739,7 +694,8 @@ li::before {
     transition: all 0.3s;
 }
 
-.diet-selector:hover, .diet-selector:focus {
+.diet-selector:hover,
+.diet-selector:focus {
     border-color: var(--primary);
     background: rgba(255, 255, 255, 0.1);
 }
@@ -776,4 +732,99 @@ li::before {
     font-size: 1.1rem;
     max-width: 400px;
     margin: 0;
+}
+
+/* Mobile Responsiveness */
+@media screen and (max-width: 768px) {
+
+    /* Layout & Container */
+    main {
+        padding: 30px 15px;
+    }
+
+    /* Header */
+    header {
+        flex-direction: column;
+        padding: 20px;
+        gap: 15px;
+    }
+
+    nav {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        gap: 20px;
+    }
+
+    nav a {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    /* Hero Section */
+    .hero h1 {
+        font-size: 2.5rem;
+    }
+
+    .hero p {
+        font-size: 1rem;
+    }
+
+    /* Upload Section */
+    .upload-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .upload-container {
+        padding: 30px 15px;
+    }
+
+    /* Results Grid & Cards */
+    .results-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Charts */
+    .chart-container {
+        height: 200px;
+    }
+
+    /* Statistics & Diet */
+    #diet-chart {
+        grid-template-columns: 1fr;
+    }
+
+    .diet-item {
+        padding: 20px;
+    }
+
+    /* History Grid */
+    .history-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .hero h1 {
+        font-size: 2rem;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+    .primary-btn {
+        width: 100%;
+        min-width: unset;
+    }
 }
