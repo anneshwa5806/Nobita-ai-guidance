@@ -103,14 +103,14 @@
                     </div>
                 </div>
 
-                <div class="card tips">
+                <div class="card progress-section">
                     <div class="card-header">
-                        <i class="fa-solid fa-lightbulb"></i>
-                        <h2>Pro Tips & Tricks</h2>
+                        <i class="fa-solid fa-chart-line"></i>
+                        <h2>Progress Analysis</h2>
                     </div>
-                    <ul id="tips-list">
-                        <!-- Populated by JS -->
-                    </ul>
+                    <div class="chart-container">
+                        <canvas id="progress-chart"></canvas>
+                    </div>
                 </div>
 
                 <div class="card diet">
@@ -287,7 +287,12 @@
                     "Focus on zone 2 training to build aerobic base.",
                     "Incorporate tempo runs once a week.",
                     "Practice carb loading strategies before long sessions."
-                ]
+                ],
+                progress: {
+                    labels: ["VO2 Max", "Heart Rate Recovery", "Lactate Threshold", "Cadence Consistency"],
+                    previous: [45, 60, 52, 75],
+                    current: [48, 65, 58, 80]
+                }
             },
             {
                 name: "Strength & Power Focus",
@@ -325,7 +330,12 @@
                     "Prioritize compound lifts (Squat, Deadlift, Bench).",
                     "Use progressive overload principles weekly.",
                     "Ensure 2g/kg protein intake for muscle repair."
-                ]
+                ],
+                progress: {
+                    labels: ["Squat 1RM", "Vertical Jump", "Grip Strength", "Core Stability"],
+                    previous: [100, 45, 55, 60],
+                    current: [110, 47, 58, 65]
+                }
             },
             {
                 name: "Recovery & Mobility Focus",
@@ -363,7 +373,12 @@
                     "Daily foam rolling for 10 minutes post-workout.",
                     "Incorporate yoga or pilates for mobility.",
                     "Focus on sleep hygiene for optimal CNS recovery."
-                ]
+                ],
+                progress: {
+                    labels: ["Hamstring Flex", "Sleep Quality", "Shoulder Rotation", "Recovery Rate"],
+                    previous: [40, 65, 50, 60],
+                    current: [55, 75, 55, 70]
+                }
             }
         ];
 
@@ -391,6 +406,7 @@
 
         let weakChart = null;
         let strongChart = null;
+        let progressChart = null;
 
         function renderResults(data) {
             // Comparison
@@ -421,7 +437,15 @@
                 </div>
             `).join('');
 
-            document.getElementById('tips-list').innerHTML = data.tips.map(i => `<li>${i}</li>`).join('');
+            document.getElementById('diet-chart').innerHTML = data.diet.map(d => `
+                <div class="diet-item">
+                    <span class="meal-name">${d.meal}</span>
+                    <span class="meal-desc">${d.item}</span>
+                </div>
+            `).join('');
+
+            // Render Progress Chart
+            renderProgressChart(data.progress);
         }
 
         function renderChart(canvasId, data, bgColor, borderColor) {
@@ -471,6 +495,58 @@
             } else {
                 strongChart = new Chart(ctx, config);
             }
+        }
+
+        function renderProgressChart(data) {
+            const ctx = document.getElementById('progress-chart').getContext('2d');
+
+            if (progressChart) progressChart.destroy();
+
+            progressChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Previous Result',
+                            data: data.previous,
+                            backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        },
+                        {
+                            label: 'Current Result',
+                            data: data.current,
+                            backgroundColor: 'rgba(0, 255, 136, 0.7)',
+                            borderColor: 'rgba(0, 255, 136, 1)',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#a0a0a0' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#ffffff' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { color: '#ffffff' }
+                        }
+                    }
+                }
+            });
         }
 
         // History Functions
