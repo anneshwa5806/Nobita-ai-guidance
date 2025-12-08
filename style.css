@@ -772,12 +772,26 @@ li::before {
 
     /* Upload Section */
     .upload-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
     }
 
     .upload-container {
-        padding: 30px 15px;
+        padding: 20px 10px;
+    }
+
+    .upload-container h3 {
+        font-size: 1rem;
+        margin: 5px 0;
+    }
+
+    .upload-container .upload-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .upload-container p {
+        font-size: 0.85rem;
     }
 
     /* Results Grid & Cards */
